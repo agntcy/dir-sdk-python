@@ -10,7 +10,7 @@ vars:
   DIR_IMAGE_TAG: '{{ .DIR_IMAGE_TAG | default "v1.9.2" }}'
 
   # renovate: datasource=github-releases depName=renovatebot/renovate versioning=semver
-  RENOVATE_VERSION: "44.251.0"
+  RENOVATE_VERSION: "44.264.1"
 
   BIN_DIR: "{{ .ROOT_DIR }}/.bin"
 
@@ -19,7 +19,7 @@ vars:
   HELM_BIN: "{{ .BIN_DIR }}/helm-{{.HELM_VERSION}}"
 
   # renovate: datasource=github-releases depName=kubernetes/kubernetes versioning=semver
-  KUBECTL_VERSION: "1.37.2"
+  KUBECTL_VERSION: "1.37.3"
   KUBECTL_BIN: "{{ .BIN_DIR }}/kubectl-{{.KUBECTL_VERSION}}"
 
   # renovate: datasource=go depName=sigs.k8s.io/kind versioning=semver
@@ -27,12 +27,12 @@ vars:
   KIND_BIN: "{{ .BIN_DIR }}/kind-{{.KIND_VERSION}}"
 
   # renovate: datasource=github-releases depName=astral-sh/uv versioning=semver
-  UV_VERSION: "0.13.9"
+  UV_VERSION: "0.13.10"
   UV_BIN: "{{ .BIN_DIR }}/uv-{{.UV_VERSION}}"
   UV_PUBLISH_TOKEN: '{{ .UV_PUBLISH_TOKEN | default "" }}'
 
   # renovate: datasource=github-releases depName=sigstore/cosign versioning=semver
-  COSIGN_VERSION: "3.1.4"
+  COSIGN_VERSION: "3.1.6"
   COSIGN_BIN: "{{ .BIN_DIR }}/cosign-{{.COSIGN_VERSION}}"
 
   # renovate: datasource=github-releases depName=agntcy/dir versioning=semver
@@ -43,7 +43,7 @@ vars:
 
   # dir-runtime serves the runtime discovery API (agntcy.dir.runtime.v1) on its own address.
   # renovate: datasource=github-releases depName=agntcy/dir-runtime versioning=semver
-  RUNTIME_VERSION: '{{ .RUNTIME_VERSION | default "v1.5.0" }}'
+  RUNTIME_VERSION: '{{ .RUNTIME_VERSION | default "v1.7.0" }}'
   RUNTIME_API_HOSTPORT: '{{ .RUNTIME_API_HOSTPORT | default "18888" }}'
   RUNTIME_API_NODEPORT: '{{ .RUNTIME_API_NODEPORT | default "30180" }}'
 
