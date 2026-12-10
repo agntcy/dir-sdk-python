@@ -10,7 +10,7 @@ vars:
   DIR_IMAGE_TAG: '{{ .DIR_IMAGE_TAG | default "v1.9.2" }}'
 
   # renovate: datasource=github-releases depName=renovatebot/renovate versioning=semver
-  RENOVATE_VERSION: "44.264.1"
+  RENOVATE_VERSION: "45.13.1"
 
   BIN_DIR: "{{ .ROOT_DIR }}/.bin"
 
