@@ -17,7 +17,7 @@ import logging
 import re
 from collections.abc import Sequence
 from dataclasses import dataclass
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
 from agntcy.dir_sdk.models import sign_v1
 from cryptography import x509
@@ -95,7 +95,7 @@ def sign_blob_with_oidc(
     req: sign_v1.SignWithOIDC,
 ) -> tuple[sign_v1.Signature, sign_v1.PublicKey]:
     """Sign payload with an ephemeral key and a Fulcio certificate."""
-    signing_time = datetime.now(timezone.utc)
+    signing_time = datetime.now(UTC)
     opts = req.options
     fulcio_url = opts.fulcio_url or DEFAULT_FULCIO_URL
     rekor_url = opts.rekor_url or DEFAULT_REKOR_URL
@@ -454,7 +454,7 @@ def verify_with_oidc(
             msg = "failed to verify timestamps: threshold not met for verified signed timestamps: 0 < 1"
             raise OIDCError(msg)
     if opts.ignore_tlog:
-        verified_times.append(_VerifiedTime("CurrentTime", datetime.now(timezone.utc)))
+        verified_times.append(_VerifiedTime("CurrentTime", datetime.now(UTC)))
     if not verified_times:
         msg = "failed to verify timestamps: no valid observer timestamps found"
         raise OIDCError(msg)

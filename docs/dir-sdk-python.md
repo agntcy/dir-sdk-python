@@ -3,7 +3,7 @@
 [![PyPI version](https://img.shields.io/pypi/v/agntcy-dir.svg)](https://pypi.org/project/agntcy-dir/)
 
 The Directory Python SDK (`agntcy-dir`) provides a high-level client for interacting with the
-Directory gRPC API from Python 3.10+ applications.
+Directory gRPC API from Python 3.11+ applications.
 
 Source and issue tracker: [github.com/agntcy/dir-sdk-python](https://github.com/agntcy/dir-sdk-python)
 
@@ -329,7 +329,7 @@ Common status codes: `NOT_FOUND`, `ALREADY_EXISTS`, `UNAVAILABLE`, `PERMISSION_D
 
 ## Prerequisites
 
-- Python 3.10 or higher
+- Python 3.11 or higher
 - [uv](https://github.com/astral-sh/uv) package manager
 - A running Directory server — see [Quickstart](dir-quickstart.md) or
   [Kubernetes Deployment](dir-deployment-kubernetes.md)

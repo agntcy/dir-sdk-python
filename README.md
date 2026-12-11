@@ -228,7 +228,7 @@ Common gRPC status codes:
 
 ### Prerequisites
 
-- Python 3.10 or higher
+- Python 3.11 or higher
 - [uv](https://github.com/astral-sh/uv) - Package manager
 - Directory server instance (see setup below)
 
