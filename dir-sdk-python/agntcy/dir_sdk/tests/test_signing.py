@@ -14,7 +14,7 @@ import tempfile
 import unittest
 import unittest.mock
 from collections.abc import Sequence
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 from types import SimpleNamespace
 from typing import Any
 
@@ -102,7 +102,7 @@ def _cosign_encrypt(key: object, password: bytes) -> str:
 
 
 def _make_ca() -> tuple[ec.EllipticCurvePrivateKey, x509.Certificate]:
-    now = datetime.now(timezone.utc)
+    now = datetime.now(UTC)
     ca_key = ec.generate_private_key(ec.SECP256R1())
     ca_name = x509.Name(
         [x509.NameAttribute(x509.oid.NameOID.COMMON_NAME, "test-fulcio")]
@@ -134,7 +134,7 @@ def _issue_leaf(
     public_key: ec.EllipticCurvePublicKey,
     subject: str,
 ) -> x509.Certificate:
-    now = datetime.now(timezone.utc)
+    now = datetime.now(UTC)
     issuer = b"https://issuer.example"
     return (
         x509.CertificateBuilder()
@@ -509,7 +509,7 @@ class TestOIDC(unittest.TestCase):
             [x509.NameAttribute(x509.oid.NameOID.COMMON_NAME, "sigstore-intermediate")]
         )
         issuer = b"https://issuer.example"
-        now = datetime.now(timezone.utc)
+        now = datetime.now(UTC)
         cert = (
             x509.CertificateBuilder()
             .subject_name(x509.Name([]))
@@ -1121,7 +1121,7 @@ class _Certs:
         key: object | None = None,
     ) -> x509.Certificate:
         key = key or ec.generate_private_key(ec.SECP256R1())
-        now = datetime.now(timezone.utc)
+        now = datetime.now(UTC)
         builder = (
             x509.CertificateBuilder()
             .subject_name(x509.Name([]))
@@ -1213,7 +1213,7 @@ class TestOIDCEdgeCases(unittest.TestCase):
         assert "TUF" in str(ctx.exception)
 
     def test_verify_signed_timestamp(self) -> None:
-        now = datetime.now(timezone.utc)
+        now = datetime.now(UTC)
 
         def authority(count: int, start: datetime, end: datetime | None) -> object:
             return SimpleNamespace(
@@ -1478,9 +1478,7 @@ class TestOIDCEdgeCases(unittest.TestCase):
                 "rfc3161Timestamps": [{"signedTimestamp": "AAAA"}]
             }
             signature.content_bundle = json.dumps(bundle)
-            verified = oidc._VerifiedTime(
-                "TimestampAuthority", datetime.now(timezone.utc)
-            )
+            verified = oidc._VerifiedTime("TimestampAuthority", datetime.now(UTC))
             with (
                 unittest.mock.patch.object(
                     oidc,

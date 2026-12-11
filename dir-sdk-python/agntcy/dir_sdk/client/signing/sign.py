@@ -6,7 +6,7 @@
 from __future__ import annotations
 
 import base64
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
 from agntcy.dir_sdk.client.services.store import StoreService
 from agntcy.dir_sdk.client.signing import keys, oidc, referrer
@@ -32,7 +32,7 @@ def sign_blob_with_key(
     public_key_pem = keys.public_key_pem(private_key)
 
     signature = sign_v1.Signature(
-        signed_at=datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+        signed_at=datetime.now(UTC).strftime("%Y-%m-%dT%H:%M:%SZ"),
         signature=base64.b64encode(raw_signature).decode("ascii"),
         algorithm=keys.detect_key_algorithm(public_key_pem),
     )
