@@ -8,7 +8,7 @@ from __future__ import annotations
 import warnings
 from collections.abc import Callable
 from pathlib import Path
-from typing import TYPE_CHECKING
+from typing import Any, Protocol
 
 import grpc
 from agntcy.dir_sdk.client.auth.oauth_pkce import OAuthTokenHolder
@@ -20,8 +20,19 @@ from agntcy.dir_sdk.client.transport.interceptors import (
 from agntcy.dir_sdk.client.transport.rotating_channel import RotatingChannel
 from cryptography.hazmat.primitives import serialization
 
-if TYPE_CHECKING:
-    from spiffe import X509Source
+
+class SvidSource(Protocol):
+    """The part of ``spiffe.X509Source`` this module relies on."""
+
+    @property
+    def svid(self) -> Any: ...  # noqa: ANN401
+
+    @property
+    def bundles(self) -> Any: ...  # noqa: ANN401
+
+    def subscribe_for_updates(self, callback: Callable[[], None]) -> None: ...
+
+    def close(self) -> None: ...
 
 
 def grpc_channel_options(config: Config) -> list[tuple[str, str]]:
@@ -52,7 +63,7 @@ def create_grpc_channel(
     raise ValueError(msg)
 
 
-def _x509_material(source: X509Source) -> tuple[bytes, bytes, bytes]:
+def _x509_material(source: SvidSource) -> tuple[bytes, bytes, bytes]:
     """PEM root CAs, private key and certificate chain of the source's current SVID."""
     with warnings.catch_warnings():
         # `svid` and `bundles` are deprecated in newer spiffe releases but are
@@ -91,7 +102,7 @@ def _x509_channel(config: Config, material: tuple[bytes, bytes, bytes]) -> grpc.
 
 def create_x509_channel_from_source(
     config: Config,
-    source: X509Source,
+    source: SvidSource,
     on_close: Callable[[], None] | None = None,
 ) -> RotatingChannel:
     """Build the x509 channel from an ``X509Source`` and follow its updates.

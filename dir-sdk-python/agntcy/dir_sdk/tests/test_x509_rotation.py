@@ -18,7 +18,6 @@ from collections.abc import Callable
 from concurrent import futures
 from datetime import UTC, datetime, timedelta
 from types import SimpleNamespace
-from typing import TYPE_CHECKING, cast
 
 import grpc
 from agntcy.dir_sdk.client import Client
@@ -29,9 +28,6 @@ from cryptography import x509
 from cryptography.hazmat.primitives import hashes, serialization
 from cryptography.hazmat.primitives.asymmetric import ec
 from cryptography.x509.oid import ExtendedKeyUsageOID, NameOID
-
-if TYPE_CHECKING:
-    from spiffe import X509Source
 
 METHOD = "/test.Svc/Whoami"
 
@@ -170,9 +166,7 @@ class TestRotatingChannel(unittest.TestCase):
         self, source: FakeSource, **kwargs: float
     ) -> tuple[RotatingChannel, Config]:
         config = Config(server_address=f"localhost:{self.port}", auth_mode="x509")
-        channel = channels.create_x509_channel_from_source(
-            config, cast("X509Source", source)
-        )
+        channel = channels.create_x509_channel_from_source(config, source)
         if kwargs:
             channel._retire_after = kwargs["retire_after"]
         self.addCleanup(channel.close)
