@@ -5,6 +5,18 @@
 
 ## Unreleased
 
+### Fixed
+
+- x509 mode follows SPIFFE X.509-SVID rotation: the client channel is rebuilt from the `X509Source` whenever SPIRE
+  rotates the SVID or the trust bundle, so a long-lived `Client` keeps connecting after the SVID it started with has
+  expired. Replaced channels are closed after a 10 minute grace period, so running streams are not cancelled.
+
+### Added
+
+- `Config.spiffe_svid_timeout` (`DIRECTORY_CLIENT_SPIFFE_SVID_TIMEOUT`, default 60 seconds, the previously
+  hard-coded value) bounds the wait for the first X.509-SVID.
+- `Client.close()` releases the channel and, in x509 mode, stops following the Workload API.
+
 ## 1.9.2 (2026-11-27)
 
 ### Added

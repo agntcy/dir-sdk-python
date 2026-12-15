@@ -34,6 +34,7 @@ def _parse_comma_scopes(value: str | list[str] | None, default: list[str]) -> li
 class Config:
     DEFAULT_SERVER_ADDRESS = "127.0.0.1:8888"
     DEFAULT_SPIFFE_SOCKET_PATH = ""
+    DEFAULT_SPIFFE_SVID_TIMEOUT: float = 60.0
     DEFAULT_AUTH_MODE = ""
     DEFAULT_AUTH_TOKEN: str = ""
     DEFAULT_JWT_AUDIENCE = ""
@@ -71,9 +72,13 @@ class Config:
         oidc_auth_timeout: float = DEFAULT_OIDC_AUTH_TIMEOUT,
         oidc_scopes: list[str] | None = None,
         oidc_access_token: str | None = None,
+        spiffe_svid_timeout: float = DEFAULT_SPIFFE_SVID_TIMEOUT,
     ) -> None:
         self.server_address = server_address
         self.spiffe_socket_path = spiffe_socket_path
+        # Seconds to wait for the first X.509-SVID in x509 mode (e.g. until
+        # SPIRE has issued the workload's identity).
+        self.spiffe_svid_timeout = spiffe_svid_timeout
         resolved_auth_token = auth_token or oidc_access_token or ""
         self.auth_token = resolved_auth_token
         # Backward-compatible alias for older callers.
@@ -107,6 +112,10 @@ class Config:
         spiffe_socket_path = os.environ.get(
             f"{env_prefix}SPIFFE_SOCKET_PATH",
             Config.DEFAULT_SPIFFE_SOCKET_PATH,
+        )
+        spiffe_svid_timeout = _parse_float_env(
+            os.environ.get(f"{env_prefix}SPIFFE_SVID_TIMEOUT"),
+            Config.DEFAULT_SPIFFE_SVID_TIMEOUT,
         )
         auth_mode = os.environ.get(
             f"{env_prefix}AUTH_MODE",
@@ -172,6 +181,7 @@ class Config:
         return Config(
             server_address=server_address,
             spiffe_socket_path=spiffe_socket_path,
+            spiffe_svid_timeout=spiffe_svid_timeout,
             auth_mode=auth_mode,
             auth_token=auth_token,
             jwt_audience=jwt_audience,
