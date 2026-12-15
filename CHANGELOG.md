@@ -13,8 +13,8 @@
 
 ### Added
 
-- `Config.spiffe_svid_timeout` (`DIRECTORY_CLIENT_SPIFFE_SVID_TIMEOUT`, default 60 seconds, the previously
-  hard-coded value) bounds the wait for the first X.509-SVID.
+- `Config.spiffe_svid_timeout` (`DIRECTORY_CLIENT_SPIFFE_SVID_TIMEOUT`, default 30 seconds) bounds the wait for the
+  first X.509-SVID. It was a fixed 60 seconds before, so the default is now shorter; set it to 60 to keep the old wait.
 - `Client.close()` releases the channel and, in x509 mode, stops following the Workload API.
 
 ## 1.9.2 (2026-11-27)

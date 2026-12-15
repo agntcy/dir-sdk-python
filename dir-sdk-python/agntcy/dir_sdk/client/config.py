@@ -34,7 +34,7 @@ def _parse_comma_scopes(value: str | list[str] | None, default: list[str]) -> li
 class Config:
     DEFAULT_SERVER_ADDRESS = "127.0.0.1:8888"
     DEFAULT_SPIFFE_SOCKET_PATH = ""
-    DEFAULT_SPIFFE_SVID_TIMEOUT: float = 60.0
+    DEFAULT_SPIFFE_SVID_TIMEOUT: float = 30.0
     DEFAULT_AUTH_MODE = ""
     DEFAULT_AUTH_TOKEN: str = ""
     DEFAULT_JWT_AUDIENCE = ""
