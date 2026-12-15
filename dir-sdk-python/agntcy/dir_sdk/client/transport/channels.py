@@ -5,7 +5,10 @@
 
 from __future__ import annotations
 
+import warnings
+from collections.abc import Callable
 from pathlib import Path
+from typing import Any, Protocol
 
 import grpc
 from agntcy.dir_sdk.client.auth.oauth_pkce import OAuthTokenHolder
@@ -14,7 +17,22 @@ from agntcy.dir_sdk.client.transport.interceptors import (
     BearerAuthInterceptor,
     JWTAuthInterceptor,
 )
+from agntcy.dir_sdk.client.transport.rotating_channel import RotatingChannel
 from cryptography.hazmat.primitives import serialization
+
+
+class SvidSource(Protocol):
+    """The part of ``spiffe.X509Source`` this module relies on."""
+
+    @property
+    def svid(self) -> Any: ...  # noqa: ANN401
+
+    @property
+    def bundles(self) -> Any: ...  # noqa: ANN401
+
+    def subscribe_for_updates(self, callback: Callable[[], None]) -> None: ...
+
+    def close(self) -> None: ...
 
 
 def grpc_channel_options(config: Config) -> list[tuple[str, str]]:
@@ -45,34 +63,31 @@ def create_grpc_channel(
     raise ValueError(msg)
 
 
-def create_x509_channel(config: Config) -> grpc.Channel:
-    if config.spiffe_socket_path == "":
-        msg = "SPIFFE socket path is required for X.509 authentication"
-        raise ValueError(msg)
-
-    # Imported lazily: importing spiffe emits a cryptography FFDH deprecation
-    # warning, which should only affect users of SPIFFE authentication.
-    from spiffe import WorkloadApiClient, X509Source
-
-    workload_client = WorkloadApiClient(socket_path=config.spiffe_socket_path)
-    x509_src = X509Source(
-        workload_api_client=workload_client,
-        socket_path=config.spiffe_socket_path,
-        timeout_in_seconds=60,
-    )
+def _x509_material(source: SvidSource) -> tuple[bytes, bytes, bytes]:
+    """PEM root CAs, private key and certificate chain of the source's current SVID."""
+    with warnings.catch_warnings():
+        # `svid` and `bundles` are deprecated in newer spiffe releases but are
+        # the only accessors in older ones this package still supports.
+        warnings.simplefilter("ignore", DeprecationWarning)
+        svid = source.svid
+        bundles = source.bundles
 
     root_ca = b""
-    for bundle in x509_src.bundles:
+    for bundle in bundles:
         for authority in bundle.x509_authorities:
             root_ca += authority.public_bytes(encoding=serialization.Encoding.PEM)
 
-    private_key = x509_src.svid.private_key.private_bytes(
+    private_key = svid.private_key.private_bytes(
         encoding=serialization.Encoding.PEM,
         format=serialization.PrivateFormat.PKCS8,
         encryption_algorithm=serialization.NoEncryption(),
     )
-    public_leaf = x509_src.svid.leaf.public_bytes(encoding=serialization.Encoding.PEM)
+    public_leaf = svid.leaf.public_bytes(encoding=serialization.Encoding.PEM)
+    return root_ca, private_key, public_leaf
 
+
+def _x509_channel(config: Config, material: tuple[bytes, bytes, bytes]) -> grpc.Channel:
+    root_ca, private_key, public_leaf = material
     credentials = grpc.ssl_channel_credentials(
         root_certificates=root_ca,
         private_key=private_key,
@@ -83,6 +98,51 @@ def create_x509_channel(config: Config) -> grpc.Channel:
         credentials=credentials,
         options=grpc_channel_options(config),
     )
+
+
+def create_x509_channel_from_source(
+    config: Config,
+    source: SvidSource,
+    on_close: Callable[[], None] | None = None,
+) -> RotatingChannel:
+    """Build the x509 channel from an ``X509Source`` and follow its updates.
+
+    ``on_close`` runs when the channel is closed; it defaults to closing the source.
+    """
+    return RotatingChannel(
+        build=lambda: _x509_channel(config, _x509_material(source)),
+        material=lambda: _x509_material(source),
+        subscribe=source.subscribe_for_updates,
+        on_close=on_close or source.close,
+    )
+
+
+def create_x509_channel(config: Config) -> grpc.Channel:
+    if config.spiffe_socket_path == "":
+        msg = "SPIFFE socket path is required for X.509 authentication"
+        raise ValueError(msg)
+
+    # Imported lazily: importing spiffe emits a cryptography FFDH deprecation
+    # warning, which should only affect users of SPIFFE authentication.
+    from spiffe import WorkloadApiClient, X509Source
+
+    workload_client = WorkloadApiClient(socket_path=config.spiffe_socket_path)
+    try:
+        # Blocks until SPIRE has issued the first SVID, or the timeout passes.
+        x509_src = X509Source(
+            workload_api_client=workload_client,
+            socket_path=config.spiffe_socket_path,
+            timeout_in_seconds=config.spiffe_svid_timeout,
+        )
+    except Exception:
+        workload_client.close()
+        raise
+
+    def release() -> None:
+        x509_src.close()
+        workload_client.close()
+
+    return create_x509_channel_from_source(config, x509_src, on_close=release)
 
 
 def create_jwt_channel(config: Config) -> grpc.Channel:

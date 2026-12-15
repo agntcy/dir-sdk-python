@@ -67,6 +67,8 @@ class Client:
             oauth_holder=self.oauth_session.oauth_holder,
         )
 
+        self._channel = channel
+
         # Expose raw stubs for advanced callers.
         self.store_client = store_v1.StoreServiceStub(channel)
         self.routing_client = routing_v1.RoutingServiceStub(channel)
@@ -86,6 +88,11 @@ class Client:
         self.sync_service = SyncService(self.sync_client, logger)
         self.event_service = EventService(self.event_client, logger)
         self.identity_service = IdentityService(self.identity_client, logger)
+
+    def close(self) -> None:
+        """Release the channel. In x509 mode this also stops following the
+        SPIFFE Workload API."""
+        self._channel.close()
 
     def has_cached_oauth_token(self) -> bool:
         return self.oauth_session.has_access_token()
