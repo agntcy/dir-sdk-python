@@ -5,6 +5,10 @@
 
 ## Unreleased
 
+## 1.9.3 (2026-12-15)
+
+This is an SDK-only release. It still targets the Directory v1.9.2 API; there is no Directory v1.9.3, and SDK versions can run ahead of Directory's.
+
 ### Fixed
 
 - x509 mode follows SPIFFE X.509-SVID rotation: the client channel is rebuilt from the `X509Source` whenever SPIRE

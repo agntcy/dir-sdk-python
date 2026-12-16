@@ -1,6 +1,6 @@
 [project]
 name = "agntcy-dir"
-version = "1.9.2"
+version = "1.9.3"
 description = "Directory SDK"
 readme = "README.md"
 requires-python = ">=3.11"
